@@ -1,0 +1,9 @@
+{
+	admin off
+	persist_config off
+	# Socket units opt in with TLS=off, so only HTTP sites are generated.
+	auto_https off
+	# No http_port or default_bind: generated sites bind the inherited
+	# systemd descriptor named "http" (127.0.0.1:1234 in the example).
+	# Sites added here must bind descriptors themselves, e.g. bind fd/3.
+}

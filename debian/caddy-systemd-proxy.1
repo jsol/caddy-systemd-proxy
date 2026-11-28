@@ -1,0 +1,63 @@
+.TH CADDY-SYSTEMD-PROXY 1 "November 2026" "caddy-systemd-proxy 0.1.0" "User Commands"
+.SH NAME
+caddy-systemd-proxy \- Caddy reverse proxy for systemd socket units
+.SH SYNOPSIS
+.B caddy-systemd-proxy systemd-proxy
+.RB [ \-\-caddyfile
+.IR file ]
+.RB [ \-\-polling\-interval
+.IR duration ]
+.br
+.B caddy-systemd-proxy
+.I caddy-command
+.RI [ options ]
+.SH DESCRIPTION
+.B caddy-systemd-proxy
+is a Caddy executable with an additional
+.B systemd-proxy
+command. The command discovers active systemd socket units whose
+.B [X-Caddy]
+section contains
+.BR FQDN= ,
+and routes those domain names to the socket's TCP or Unix stream listener.
+.PP
+Socket metadata supports
+.BR FQDN ,
+.BR UpstreamScheme ,
+.BR TLSServerName ,
+and
+.BR TLS .
+See
+.I /usr/share/doc/caddy-systemd-proxy/README.md.gz
+for details.
+.SH OPTIONS
+.TP
+.BI \-\-caddyfile " file"
+Base Caddyfile containing global options and static sites.
+.TP
+.BI \-\-polling\-interval " duration"
+Full rescan, retry and reconnection interval. The default is 30s.
+.SH FILES
+.TP
+.I /etc/caddy-systemd-proxy/Caddyfile
+Base configuration used by the packaged service.
+.TP
+.I /var/lib/caddy-systemd-proxy
+Caddy certificates and other persistent state for the packaged service.
+.SH SERVICE
+The packaged service is not enabled automatically. Configure the Caddyfile and
+socket units, then run:
+.PP
+.EX
+sudo systemctl enable \-\-now caddy-systemd-proxy.service
+.EE
+.PP
+Unix backend sockets must be accessible by the
+.B caddy-systemd-proxy
+user, for example with
+.B SocketGroup=caddy-systemd-proxy
+and
+.BR SocketMode=0660 .
+.SH SEE ALSO
+.BR systemd.socket (5),
+.BR systemctl (1)

@@ -1,0 +1,16 @@
+[Unit]
+Description=HTTPS frontend socket for the Caddy systemd proxy example
+
+[Socket]
+# Port 443 on all interfaces (IPv4 and IPv6). PID 1 binds the privileged port,
+# so Caddy still runs without CAP_NET_BIND_SERVICE.
+ListenStream=443
+# Generated TLS sites bind descriptors named https with HTTP/1.1 and HTTP/2.
+FileDescriptorName=https
+Accept=no
+# The unit name differs from the proxy service, so name the receiving service.
+# Restart the proxy service after starting this socket so it receives the fd.
+Service=caddy-example-proxy.service
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,38 @@
+[Unit]
+Description=Caddy example socket-activated Go static file server
+# Also bring up the listener when the service is started manually.
+Requires=caddy-example-static.socket
+After=caddy-example-static.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/local/libexec/caddy-systemd-example/static
+# Only place public, readable content here. This root-owned directory is
+# distinct from the service's identity and is read-only under ProtectSystem.
+WorkingDirectory=/usr/local/share/caddy-systemd-example/static
+DynamicUser=yes
+Restart=on-failure
+TimeoutStopSec=10s
+UMask=0077
+# No privilege is needed to serve files or accept an inherited Unix socket.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

@@ -1,0 +1,24 @@
+[Unit]
+Description=Caddy example nginx Unix listener
+
+[Socket]
+# PID 1 owns this listener. The matching .service receives it as fd 3 because
+# Accept=no is the default and this service has exactly one listening socket.
+# Keep the path outside nginx's writable RuntimeDirectory so it outlives nginx.
+ListenStream=/run/caddy-example-nginx.sock
+# Caddy joins this shared group to connect; nginx uses the inherited fd and
+# therefore does not need permission to open or create the socket pathname.
+SocketGroup=caddy-example
+SocketMode=0660
+# PID 1 cleans up the pathname when the socket unit itself is stopped.
+RemoveOnStop=yes
+
+[Install]
+# Enable the listener at boot without starting nginx until a request arrives.
+WantedBy=sockets.target
+
+[X-Caddy]
+# Plugin metadata, ignored by systemd: route this hostname to the listener.
+FQDN=nginx.localhost
+# Serve plain HTTP on Caddy's configured http_port (1234), with no ACME.
+TLS=off

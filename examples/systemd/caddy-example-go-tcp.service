@@ -1,0 +1,51 @@
+[Unit]
+Description=Caddy example socket-activated Go TCP server
+# Pull in the socket even on manual service starts, and wait for its listener.
+Requires=caddy-example-go-tcp.socket
+After=caddy-example-go-tcp.socket
+
+[Service]
+# Run the foreground server directly so LISTEN_PID names it, not a Go launcher.
+Type=simple
+ExecStart=/usr/local/libexec/caddy-systemd-example/hello
+# Allocate a temporary unprivileged identity; no permanent user is needed.
+DynamicUser=yes
+# Recover from crashes, but leave an intentionally stopped process stopped.
+Restart=on-failure
+# Exceeds the app's five-second HTTP drain timeout.
+TimeoutStopSec=10s
+# Restrict permissions on any files created by the process.
+UMask=0077
+# Prevent gaining privilege through future exec calls; drop all capabilities.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Isolate temporary files and hardware device access.
+PrivateTmp=yes
+PrivateDevices=yes
+# The listener was opened by PID 1 in the HOST network namespace, and keeps
+# that association after inheritance. The app can accept host connections on
+# it without gaining general access to the host network for new sockets.
+PrivateNetwork=yes
+# This backend needs neither filesystem writes nor access to home directories.
+ProtectSystem=strict
+ProtectHome=yes
+# Block kernel/system modification and access to kernel logs.
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+# Limit new sockets to Unix IPC and ordinary IPv4/IPv6 networking. This filter
+# restricts socket creation, not the already-open descriptor passed by PID 1.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Deny namespace creation, realtime scheduling and setuid/setgid file creation.
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+# Lock the process ABI personality and disallow writable-executable memory.
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+# Keep the native-ABI service syscall set; review it if changing the runtime.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

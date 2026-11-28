@@ -1,0 +1,39 @@
+[Unit]
+Description=Caddy example socket-activated persistent counter
+Requires=caddy-example-stateful.socket
+After=caddy-example-stateful.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/local/libexec/caddy-systemd-example/stateful
+DynamicUser=yes
+# PID 1 manages ownership and exposes STATE_DIRECTORY. Data survives service
+# restarts and dynamic UID changes. With DynamicUser, systemd protects the
+# underlying /var/lib/private directory from other unprivileged services.
+StateDirectory=caddy-example-stateful
+StateDirectoryMode=0700
+Restart=on-failure
+TimeoutStopSec=10s
+UMask=0077
+# StateDirectory is writable despite the otherwise read-only system hierarchy.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

@@ -1,0 +1,2 @@
+# Static identity for D-Bus authentication and Unix socket access.
+u caddy-systemd-proxy - "Caddy systemd proxy" /var/lib/caddy-systemd-proxy

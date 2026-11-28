@@ -1,0 +1,12 @@
+{
+	# Replace this with your contact email before enabling public HTTPS.
+	email admin@example.com
+
+	admin off
+	persist_config off
+
+	# No default_bind, http_port, https_port or auto_https override.
+	# Generated sites bind the systemd sockets named https (443/TCP) and
+	# http3 (443/UDP); a generated catch-all on the http socket (80/TCP)
+	# redirects to HTTPS. Socket units supply the site hostnames.
+}

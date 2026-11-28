@@ -1,0 +1,19 @@
+[Unit]
+Description=HTTP frontend socket for the Caddy systemd proxy example
+
+[Socket]
+# PID 1 binds the public-facing port as root and hands the listening descriptor
+# to Caddy, so the proxy itself needs no bind capability or bind permission.
+# Loopback-only: the local example is not reachable from other machines.
+ListenStream=127.0.0.1:1234
+# Caddy selects inherited descriptors by name: http, https or http3. Without
+# this, systemd names the descriptor after the unit and the proxy refuses it.
+FileDescriptorName=http
+# Caddy accepts connections itself; one long-running proxy, not one per client.
+Accept=no
+# Matches caddy-example-proxy.service by name; Service= is therefore implicit.
+
+[Install]
+# Start listening early in boot, independently of the proxy service. The first
+# connection starts the proxy if it is not already running.
+WantedBy=sockets.target

@@ -1,0 +1,72 @@
+[Unit]
+Description=HTTP-only Caddy systemd proxy example
+# Socket units are enabled independently. Caddy discovers active sockets at
+# startup and watches for later additions without naming them in this service.
+# Discovery queries/subscribes to systemd through the system D-Bus socket.
+Requires=dbus.socket
+After=dbus.socket
+# The frontend listener(s) come from systemd socket units: the matching
+# caddy-example-proxy.socket (http) and, in HTTPS mode, sockets naming this
+# service with Service=. They are part of the proxy, not backends.
+Requires=caddy-example-proxy.socket
+After=caddy-example-proxy.socket
+
+[Service]
+# The custom command stays in the foreground; use Type=simple, not notify.
+Type=simple
+# "systemd-proxy" enables discovery; ordinary "caddy run" would only load a file.
+ExecStart=/usr/local/libexec/caddy-systemd-example/caddy-systemd-proxy systemd-proxy --caddyfile /etc/caddy-systemd-example/Caddyfile
+# DynamicUser retains its sandboxing, but systemd reuses this pre-created static
+# account. Some system D-Bus daemons reject purely transient UIDs at login.
+User=caddy-example-proxy
+DynamicUser=yes
+# Join the permanent socket-access group to connect to the Unix backends.
+SupplementaryGroups=caddy-example
+# Preserve Caddy's data in a systemd-managed private writable directory despite
+# ProtectSystem=strict and ProtectHome=yes.
+StateDirectory=caddy-example-proxy
+StateDirectoryMode=0700
+# Avoid defaulting to an inaccessible system user's home directory.
+Environment=XDG_DATA_HOME=/var/lib/caddy-example-proxy
+Environment=XDG_CONFIG_HOME=/var/lib/caddy-example-proxy
+# Retry startup/runtime failures, and allow time for Caddy's graceful shutdown.
+Restart=on-failure
+TimeoutStopSec=15s
+# Keep newly created state private; do not allow privilege gain on exec.
+UMask=0077
+NoNewPrivileges=yes
+# systemd binds the frontend ports (even 80/443), so no capabilities are needed.
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Caddy may not bind any IP port itself: all frontends are inherited sockets.
+# Outgoing connections (TCP backends, ACME) do not call bind() and still work.
+SocketBindDeny=any
+# Isolate temp files/devices. Deliberately omit PrivateNetwork: Caddy connects
+# to the host-loopback TCP backend and, in HTTPS mode, to the ACME CA.
+PrivateTmp=yes
+PrivateDevices=yes
+# Read-only system files, no home access, and only StateDirectory for data.
+ProtectSystem=strict
+ProtectHome=yes
+# Block kernel/system modification and access to kernel logs.
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+# Unix sockets serve D-Bus and Unix backends; IP sockets serve HTTP/TCP traffic.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Deny namespace creation, realtime scheduling and setuid/setgid file creation.
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+# No ABI-personality changes or executable writable memory are needed by Go.
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+# Restrict to native-ABI service syscalls; revisit when adding unusual modules.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+# Enable the proxy independently from the backend socket units.
+WantedBy=multi-user.target

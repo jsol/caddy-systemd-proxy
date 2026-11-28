@@ -1,0 +1,19 @@
+[Unit]
+Description=Caddy example Go static file Unix listener
+
+[Socket]
+# PID 1 opens this listener and passes fd 3 to the matching service. Accept=no
+# is the default, so the app receives a listener rather than one connection.
+ListenStream=/run/caddy-example-static.sock
+# Caddy joins this group; the backend only needs its inherited descriptor.
+SocketGroup=caddy-example
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+# Enable this socket separately; Caddy discovers it without a dependency.
+WantedBy=sockets.target
+
+[X-Caddy]
+FQDN=static.localhost
+TLS=off

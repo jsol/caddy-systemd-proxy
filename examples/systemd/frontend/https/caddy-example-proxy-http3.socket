@@ -1,0 +1,17 @@
+[Unit]
+Description=HTTP/3 (QUIC) frontend socket for the Caddy systemd proxy example
+
+[Socket]
+# QUIC is UDP; a datagram socket is not "accepted", Caddy reads it directly.
+ListenDatagram=443
+# Generated TLS sites bind descriptors named http3 with HTTP/3 only. An http3
+# descriptor requires an https descriptor, used for the Alt-Svc advertisement.
+FileDescriptorName=http3
+# QUIC benefits from larger socket buffers; systemd sets them as root, so the
+# unprivileged proxy does not need to raise net.core.rmem_max limits itself.
+ReceiveBuffer=7M
+SendBuffer=7M
+Service=caddy-example-proxy.service
+
+[Install]
+WantedBy=sockets.target

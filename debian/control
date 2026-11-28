@@ -1,0 +1,23 @@
+Source: caddy-systemd-proxy
+Section: httpd
+Priority: optional
+Maintainer: Jens Olsson <jens@rootsy.nu>
+Build-Depends: debhelper-compat (= 13),
+               golang-go (>= 2:1.25~)
+Standards-Version: 4.7.4
+Homepage: https://github.com/jsol/caddy-systemd-proxy
+Rules-Requires-Root: no
+
+Package: caddy-systemd-proxy
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Recommends: dbus
+Description: Caddy reverse proxy for systemd socket units
+ This package provides a Caddy executable with a systemd-proxy command. It
+ discovers active systemd socket units with an [X-Caddy] section and routes
+ their configured domain names to the socket's TCP or Unix socket listener.
+ .
+ The bundled Caddy includes its standard modules and supports automatic HTTPS.
+ A hardened systemd service is installed, but it is not enabled or started
+ automatically.

@@ -1,0 +1,54 @@
+[Unit]
+Description=Caddy example socket-activated Go Unix server
+# Also obtain the listener when this service is started manually. Requires
+# pulls in the socket; After ensures it is listening before ExecStart runs.
+Requires=caddy-example-go-unix.socket
+After=caddy-example-go-unix.socket
+
+[Service]
+# The Go process stays in the foreground and does not send readiness messages.
+Type=simple
+# Use the built binary, not "go run": LISTEN_PID must identify the actual server.
+ExecStart=/usr/local/libexec/caddy-systemd-example/hello
+# Allocate a temporary unprivileged identity rather than a permanent account.
+DynamicUser=yes
+# Recover from crashes, but do not restart after an intentional clean exit.
+Restart=on-failure
+# Allow the app's five-second graceful shutdown before systemd forces it down.
+TimeoutStopSec=10s
+# Any files the backend creates should be private; PID 1 sets socket modes
+# independently using the .socket unit's SocketMode.
+UMask=0077
+# Executing another program must not grant extra privileges via setuid or caps.
+NoNewPrivileges=yes
+# Empty sets remove all capabilities; inherited listeners require none.
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Isolate temporary files and expose only a minimal /dev, not host hardware.
+PrivateTmp=yes
+PrivateDevices=yes
+# No host network access is needed: the inherited filesystem Unix socket still
+# works in a private network namespace because it is already open.
+PrivateNetwork=yes
+# The backend needs no writable host filesystem or access to users' homes.
+ProtectSystem=strict
+ProtectHome=yes
+# Block kernel/system modification and access to kernel logs.
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+# Limit new sockets to Unix IPC; this application has no TCP or DNS client.
+RestrictAddressFamilies=AF_UNIX
+# Disallow creating namespaces, realtime scheduling and setuid/setgid files.
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+# Prevent ABI-personality changes and executable writable memory (no JIT here).
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+# Use only native-ABI system-service syscalls; revisit for different backends
+# or runtimes rather than assuming this sandbox suits every application.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

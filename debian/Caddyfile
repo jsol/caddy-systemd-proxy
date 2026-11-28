@@ -1,0 +1,9 @@
+# Base configuration for caddy-systemd-proxy. Systemd socket units supply the
+# generated site blocks; add only global options and static sites here.
+{
+	# Contact address for ACME certificate notices.
+	# email admin@example.com
+
+	admin off
+	persist_config off
+}

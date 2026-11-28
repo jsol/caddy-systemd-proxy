@@ -1,0 +1,16 @@
+[Unit]
+Description=Caddy example persistent counter Unix listener
+
+[Socket]
+# PID 1 holds the listener across backend restarts and passes it as fd 3.
+ListenStream=/run/caddy-example-stateful.sock
+SocketGroup=caddy-example
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
+
+[X-Caddy]
+FQDN=stateful.localhost
+TLS=off

@@ -1,0 +1,65 @@
+[Unit]
+Description=Caddy example socket-activated nginx static server
+# Also start the socket on manual service starts, before nginx tries to adopt it.
+Requires=caddy-example-nginx.socket
+After=caddy-example-nginx.socket
+
+[Service]
+# nginx.conf sets "daemon off" so the foreground master is the tracked process.
+Type=simple
+# nginx does not consume LISTEN_FDS itself. Its live-upgrade protocol reads
+# NGINX as a separator-terminated fd list: one listener is "3;", not "3:4".
+# This assumes exactly one socket is passed; update the list if adding more.
+Environment="NGINX=3;"
+# -e stderr avoids opening the packaged default error log before config loads.
+# Use our standalone config, not the distribution's /etc/nginx/nginx.conf.
+ExecStart=/usr/sbin/nginx -e stderr -c /etc/caddy-systemd-example/nginx.conf
+# Ask the master to reload configuration and replace its workers.
+ExecReload=/bin/kill -HUP $MAINPID
+# QUIT drains nginx workers gracefully. Signal the master first; if the timeout
+# expires, KillMode=mixed lets systemd kill all remaining processes in the unit.
+KillSignal=SIGQUIT
+KillMode=mixed
+# Exceeds nginx.conf's five-second worker shutdown timeout.
+TimeoutStopSec=10s
+# nginx and its workers run under a temporary unprivileged identity; nginx.conf
+# intentionally has no "user" directive that would require root to switch users.
+DynamicUser=yes
+# Give that identity a private writable location for PID/temp files. This is
+# NOT the socket's parent directory, so its cleanup cannot remove the listener.
+RuntimeDirectory=caddy-example-nginx
+RuntimeDirectoryMode=0700
+# Recover from crashes, while keeping deliberate stops stopped.
+Restart=on-failure
+# New runtime files are private; socket permissions are set separately by PID 1.
+UMask=0077
+# Never gain privilege through exec, and retain no root-like capabilities.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Isolate temporary files and hide host hardware devices.
+PrivateTmp=yes
+PrivateDevices=yes
+# Serving an inherited filesystem Unix socket needs no host-network access.
+PrivateNetwork=yes
+# Read-only system files and hidden homes; RuntimeDirectory remains writable.
+ProtectSystem=strict
+ProtectHome=yes
+# Block kernel/system modification and access to kernel logs.
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+# Only Unix IPC is needed; nginx is not opening any TCP listeners or upstreams.
+RestrictAddressFamilies=AF_UNIX
+# Deny new namespaces, realtime scheduling and setuid/setgid file creation.
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+# No ABI changes or writable-executable mappings; this config uses no JIT.
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+# Allow the native-ABI service syscall set; extra nginx modules may need review.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

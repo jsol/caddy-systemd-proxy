@@ -1,0 +1,24 @@
+[Unit]
+Description=Caddy example Go Unix listener
+
+[Socket]
+# PID 1 creates the listener before starting the matching .service. Accept=no
+# is the default: pass the listening fd, not one accepted client connection.
+# /run is visible despite PrivateTmp and is not owned by the backend's user.
+ListenStream=/run/caddy-example-go.sock
+# Only root and the shared group may connect. Caddy joins this group; the
+# backend needs no membership because it receives an already-open descriptor.
+SocketGroup=caddy-example
+SocketMode=0660
+# Remove the pathname when this socket unit stops, not when the backend exits.
+RemoveOnStop=yes
+
+[Install]
+# Allows enabling this listener at boot without eagerly starting its service.
+WantedBy=sockets.target
+
+[X-Caddy]
+# Plugin metadata, ignored by systemd: route this hostname to the listener.
+FQDN=go-unix.localhost
+# Serve plain HTTP on Caddy's configured http_port (1234), with no ACME.
+TLS=off
