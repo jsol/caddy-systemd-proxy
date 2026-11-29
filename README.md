@@ -46,17 +46,23 @@ Use this command without `--resume` so startup always reconciles actual sockets.
 
 ## Ubuntu package
 
-Build an Ubuntu 26.04 amd64 `.deb` with Docker. The script builds in a clean
-container, runs the Go tests, and fails if lintian reports errors or warnings:
+The package is built from `debian/` with
+[deb-tools](https://github.com/jsol/deb-tools), in an Ubuntu 26.04 container
+(podman or docker, so it also works on non-Debian hosts such as Fedora). The
+build runs the Go tests and fails if lintian reports errors or warnings:
 
 ```sh
-./packaging/build-deb.sh
+~/git/github.com/jsol/deb-tools/build-deb.sh --lint
 # Or choose the output directory:
-./packaging/build-deb.sh /tmp/caddy-systemd-proxy-packages
+OUT_DIR=/tmp/caddy-systemd-proxy-packages ~/git/github.com/jsol/deb-tools/build-deb.sh --lint
 ```
 
-The default output is `dist/caddy-systemd-proxy_0.1.0_amd64.deb`. Module
-downloads require network access unless `GOPROXY` points to a reachable proxy.
+The output is `dist/caddy-systemd-proxy_<version>_amd64.deb`: the version from
+`debian/changelog`, with a `+<commits>.g<sha>` suffix for untagged snapshot
+builds. Pushing a tag that matches the changelog version releases the package
+and publishes it to the apt repository (see `.github/workflows/deb.yml`).
+Module downloads require network access unless `GOPROXY` points to a
+reachable proxy.
 
 The package installs `/usr/bin/caddy-systemd-proxy`, a base
 `/etc/caddy-systemd-proxy/Caddyfile`, a static `caddy-systemd-proxy` system

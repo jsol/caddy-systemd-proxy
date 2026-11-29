@@ -1,0 +1,16 @@
+# Builds, lints and releases the .deb on version tags, and publishes it to the
+# apt repository. The steps live in https://github.com/jsol/deb-tools; the
+# package itself is described by debian/ (build image in packaging/deb.conf).
+name: deb
+
+on:
+  push:
+    tags: ["[0-9]*", "v[0-9]*"]
+  workflow_dispatch:
+
+jobs:
+  deb:
+    uses: jsol/deb-tools/.github/workflows/deb.yml@v1
+    secrets: inherit
+    permissions:
+      contents: write
